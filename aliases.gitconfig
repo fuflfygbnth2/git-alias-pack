@@ -1,0 +1,13 @@
+# Installed by install.sh from the Git Alias Pack.
+[alias]
+	st = status --short --branch
+	co = checkout
+	sw = switch
+	br = branch --sort=-committerdate --format='%(refname:short) %(committerdate:relative)'
+	lg = log --graph --decorate --oneline --abbrev-commit
+	last = log -1 --stat
+	unstage = restore --staged
+	amend = commit --amend --no-edit
+	fixup = commit --fixup
+	ri = rebase -i --autosquash
+	pushf = push --force-with-lease

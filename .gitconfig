@@ -1,0 +1,22 @@
+# Shared git settings for the alias pack.
+[include]
+	path = ~/.config/git/aliases.gitconfig
+
+[color]
+	ui = auto
+
+[push]
+	default = simple
+	followTags = true
+
+[fetch]
+	prune = true
+
+[rebase]
+	autosquash = true
+
+[init]
+	defaultBranch = main
+
+[advice]
+	detachedHead = false
