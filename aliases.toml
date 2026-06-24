@@ -1,0 +1,20 @@
+# Declarative source for the installed aliases.gitconfig.
+# install.sh validates this file before copying the generated fragment.
+
+[meta]
+name = "git-alias-pack"
+version = "1.0.0"
+entry = "~/.config/git/aliases.gitconfig"
+
+[alias]
+st = "status --short --branch"
+co = "checkout"
+sw = "switch"
+br = "branch --sort=-committerdate --format='%(refname:short) %(committerdate:relative)'"
+lg = "log --graph --decorate --oneline --abbrev-commit"
+last = "log -1 --stat"
+unstage = "restore --staged"
+amend = "commit --amend --no-edit"
+fixup = "commit --fixup"
+ri = "rebase -i --autosquash"
+pushf = "push --force-with-lease"
