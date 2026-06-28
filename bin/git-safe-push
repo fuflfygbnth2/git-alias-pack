@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+usage: git-safe-push [-n] [remote] [branch]
+
+Push the current branch with --force-with-lease after checking:
+  - the branch is not main, master, release/*, or hotfix/*
+  - the configured upstream matches remote/branch
+Set GIT_SAFE_PUSH_ALLOW_PROTECTED=1 to override the protected branch check.
+USAGE
+}
+
+die() {
+  printf 'git-safe-push: %s\n' "$1" >&2
+  exit 1
+}
+
+dry_run=0
+if [[ "${1:-}" == "-n" ]]; then
+  dry_run=1
+  shift
+fi
+
+remote="${1:-origin}"
+branch="${2:-}"
+if [[ -z "$branch" ]]; then
+  branch="$(git symbolic-ref --quiet --short HEAD)" || die "detached HEAD; pass a branch"
+fi
+
+case "$branch" in
+  main|master|release/*|hotfix/*)
+    if [[ "${GIT_SAFE_PUSH_ALLOW_PROTECTED:-0}" != "1" ]]; then
+      die "refusing protected branch: $branch"
+    fi
+    ;;
+esac
+
+git remote get-url "$remote" >/dev/null 2>&1 || die "unknown remote: $remote"
+
+upstream=""
+if upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)"; then
+  if [[ "$upstream" != "$remote/$branch" ]]; then
+    die "upstream mismatch: $upstream (expected $remote/$branch)"
+  fi
+fi
+
+if [[ "$dry_run" == "1" ]]; then
+  printf 'would push %s to %s with --force-with-lease\n' "$branch" "$remote"
+  exit 0
+fi
+
+if [[ -n "$upstream" ]]; then
+  git push --force-with-lease "$remote" "$branch"
+else
+  git push --set-upstream "$remote" "$branch"
+fi
